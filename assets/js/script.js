@@ -74,6 +74,7 @@ const businessCardForm = document.getElementById("businessCardForm");
 const backBtn = document.getElementById("backBtn");
 const nextBtn = document.getElementById("nextBtn");
 const downloadPdfButton = document.getElementById("downloadPdfButton");
+const downloadJpgButton = document.getElementById("downloadJpgButton");
 const downloadVcardButton = document.getElementById("downloadVcardButton");
 const fileName = document.getElementById("fileName");
 const profileImageFileName = document.getElementById("profileImageFileName");
@@ -190,6 +191,7 @@ function updateStep(step) {
         hide(backBtn);
         show(nextBtn);
         hide(downloadPdfButton);
+        hide(downloadJpgButton);
         hide(downloadVcardButton);
         return;
     }
@@ -200,6 +202,7 @@ function updateStep(step) {
     show(backBtn);
     hide(nextBtn);
     show(downloadPdfButton);
+    show(downloadJpgButton);
     show(downloadVcardButton);
 }
 
@@ -489,6 +492,59 @@ function getSafeFileName() {
     return safe || "business-card";
 }
 
+// Fixed capture layout so PDF/JPG exports look identical on every screen size.
+// The live preview uses responsive width/padding (see style.css media queries), which would
+// otherwise make the exported image look different (e.g. stretched) on a phone vs a laptop.
+const EXPORT_CARD_WIDTH_PX = 480;
+const EXPORT_CARD_MIN_HEIGHT_PX = 270;
+const EXPORT_CARD_PADDING_TOP_PX = 110;
+const EXPORT_CARD_PADDING_TOP_NO_LOGO_PX = 68;
+
+// Render the card at a fixed desktop-equivalent size and capture it as a canvas.
+async function captureCardCanvas() {
+    if (!window.html2canvas) {
+        return null;
+    }
+
+    const savedStyle = {
+        boxShadow: businessCardPreview.style.boxShadow,
+        animation: businessCardPreview.style.animation,
+        transition: businessCardPreview.style.transition,
+        width: businessCardPreview.style.width,
+        minHeight: businessCardPreview.style.minHeight,
+        paddingTop: businessCardPreview.style.paddingTop,
+    };
+
+    // Remove visual effects that can make the capture look gray, and pin the layout
+    // to the same fixed size regardless of the device's actual viewport width.
+    businessCardPreview.style.boxShadow = "none";
+    businessCardPreview.style.animation = "none";
+    businessCardPreview.style.transition = "none";
+    businessCardPreview.style.width = `${EXPORT_CARD_WIDTH_PX}px`;
+    businessCardPreview.style.minHeight = `${EXPORT_CARD_MIN_HEIGHT_PX}px`;
+    businessCardPreview.style.paddingTop = businessCardPreview.classList.contains("no-logo")
+        ? `${EXPORT_CARD_PADDING_TOP_NO_LOGO_PX}px`
+        : `${EXPORT_CARD_PADDING_TOP_PX}px`;
+
+    try {
+        return await window.html2canvas(businessCardPreview, {
+            // Higher scale keeps text and logo sharp in the export.
+            scale: 3,
+            useCORS: true,
+            // Force clean white capture background to avoid gray haze.
+            backgroundColor: "#ffffff",
+        });
+    } finally {
+        // Restore preview styles after export.
+        businessCardPreview.style.boxShadow = savedStyle.boxShadow;
+        businessCardPreview.style.animation = savedStyle.animation;
+        businessCardPreview.style.transition = savedStyle.transition;
+        businessCardPreview.style.width = savedStyle.width;
+        businessCardPreview.style.minHeight = savedStyle.minHeight;
+        businessCardPreview.style.paddingTop = savedStyle.paddingTop;
+    }
+}
+
 // Export card preview as PDF.
 async function downloadCardAsPdf() {
     if (!validateStepOne()) {
@@ -500,11 +556,6 @@ async function downloadCardAsPdf() {
         return;
     }
 
-    // Temporarily remove visual effects that can make PDF look gray.
-    const oldBoxShadow = businessCardPreview.style.boxShadow;
-    const oldAnimation = businessCardPreview.style.animation;
-    const oldTransition = businessCardPreview.style.transition;
-
     try {
         setStatus("Generating PDF...");
 
@@ -512,17 +563,7 @@ async function downloadCardAsPdf() {
         const cardWidthMm = 85;
         const cardHeightMm = 55;
 
-        businessCardPreview.style.boxShadow = "none";
-        businessCardPreview.style.animation = "none";
-        businessCardPreview.style.transition = "none";
-
-        const canvas = await window.html2canvas(businessCardPreview, {
-            // Higher scale keeps text and logo sharp in the PDF.
-            scale: 3,
-            useCORS: true,
-            // Force clean white capture background to avoid gray haze.
-            backgroundColor: "#ffffff",
-        });
+        const canvas = await captureCardCanvas();
 
         const pdf = new window.jspdf.jsPDF({
             orientation: "landscape",
@@ -539,11 +580,64 @@ async function downloadCardAsPdf() {
     } catch (error) {
         console.error(error);
         setStatus("PDF generation failed. Please try again.");
-    } finally {
-        // Restore preview styles after export.
-        businessCardPreview.style.boxShadow = oldBoxShadow;
-        businessCardPreview.style.animation = oldAnimation;
-        businessCardPreview.style.transition = oldTransition;
+    }
+}
+
+// Export card preview as a JPG image.
+// On phones that support the Web Share API, this opens the native share sheet so the
+// user can pick "Save Image" to store the JPG straight into their photo album.
+async function downloadCardAsJpg() {
+    if (!validateStepOne()) {
+        return;
+    }
+
+    if (!window.html2canvas) {
+        setStatus("Image tools are not loaded. Please refresh the page and try again.");
+        return;
+    }
+
+    try {
+        setStatus("Generating JPG...");
+
+        const canvas = await captureCardCanvas();
+        const fileName = `${getSafeFileName()}.jpg`;
+
+        canvas.toBlob(async (blob) => {
+            if (!blob) {
+                setStatus("JPG generation failed. Please try again.");
+                return;
+            }
+
+            const file = new File([blob], fileName, { type: "image/jpeg" });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: fileName });
+                    setStatus("JPG shared successfully.");
+                    return;
+                } catch (error) {
+                    if (error.name === "AbortError") {
+                        // User canceled the share sheet; do nothing further.
+                        setStatus("");
+                        return;
+                    }
+                    // Sharing failed for another reason; fall back to a normal download below.
+                }
+            }
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 100);
+            setStatus("JPG downloaded successfully.");
+        }, "image/jpeg", 0.95);
+    } catch (error) {
+        console.error(error);
+        setStatus("JPG generation failed. Please try again.");
     }
 }
 
@@ -704,6 +798,7 @@ function initNavigationEvents() {
     });
 
     downloadPdfButton.addEventListener("click", downloadCardAsPdf);
+    downloadJpgButton.addEventListener("click", downloadCardAsJpg);
     downloadVcardButton.addEventListener("click", downloadCardAsVcard);
 }
 
