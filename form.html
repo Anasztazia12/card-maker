@@ -1,0 +1,536 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<!--
+    ============================================================================
+    DIGITAL BUSINESS CARD GENERATOR - HTML Structure
+    ============================================================================
+    This HTML file defines the structure of the Digital Business Card Generator application. 
+    <!  -- ====================================================
+         META TAGS - Information about the page
+         ==================================================== -->
+    
+    <!-- Character encoding: UTF-8 allows special characters (é, ñ, etc.) -->
+    <meta charset="UTF-8">
+    
+    <!-- Viewport meta: Makes page responsive on mobile and tablets -->
+    <!-- initial-scale=1.0 means page starts at 100% zoom (not zoomed in) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Browser tab title (text shown at top of browser) -->
+    <title>Digital Business Card Generator</title>
+    
+    <!-- ====================================================
+         FONTS - Load Google Fonts
+         ==================================================== -->
+    <!-- Preconnect to Google Fonts CDN for faster loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Load 4 font families with different weights:
+         - Space Grotesk: 400, 500, 700 (normal, medium, bold)
+         - Playfair Display: 500, 700 (medium, bold)
+         - Manrope: 400, 600, 700 (normal, semi-bold, bold)
+         - Lora: 400, 700 (normal and italic), and 700 (bold)
+    -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Playfair+Display:wght@500;700&family=Manrope:wght@400;600;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- ====================================================
+         STYLESHEETS - Custom CSS for styling
+         ==================================================== -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Link to our main stylesheet (defines colors, layout, buttons, etc.) -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+</head>
+
+<body>
+    <!-- ====================================================
+         MAIN APPLICATION - Two-column layout
+         ==================================================== -->
+    <!-- Left column: Form for user input
+         Right column: Live preview of business card
+    -->
+    <main class="app-layout">
+        
+        <!-- ====================================================
+             LEFT PANEL - USER INPUT FORM
+             ==================================================== -->
+        <section class="panel form-panel">
+            <!-- ====================================================
+                 HEADER SECTION
+                 ==================================================== -->
+            <!-- Main title of the application -->
+            <h1>Digital Business Card Generator</h1>
+             <nav class="d-flex flex-column flex-sm-row justify-content-center gap-3 mb-4" aria-label="Main navigation">
+                        <a href="index.html" class="btn btn-success">Home</a>
+                        <a href="form.html" class="btn btn-info text-white">Create Card</a>
+                    </nav>
+            <!-- Subtitle changes based on which step user is on -->
+            <!-- JavaScript updates this text when moving between steps -->
+            <p class="subtitle" id="stepSubtitle">Enter your basic information to get started.</p>
+            
+            <!-- Shows current progress: "1 / 2" or "2 / 2" -->
+            <p class="step-indicator"><span id="stepNumber">1</span> / 2</p>
+
+            <!-- ====================================================
+                 MAIN FORM - Wraps all input fields
+                 ==================================================== -->
+            <!-- novalidate: Don't use browser's default validation
+                 Instead, we use custom JavaScript validation
+            -->
+            <form id="businessCardForm" novalidate>
+                
+                <!-- ====================================================
+                     STEP 1 - BASIC INFORMATION FORM
+                     ==================================================== -->
+                <!-- This section shows on the first page
+                       User enters: Name, Email, plus optional Phone, profile and company details
+                -->
+                <div id="step1" class="step-section">
+                    <div class="field-grid">
+                        <!-- ===== NAME FIELD (REQUIRED) ===== -->
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" placeholder="e.g. John Smith" required>
+
+                        <!-- ===== COMPANY FIELD (OPTIONAL) ===== -->
+                        <label for="company">Company (optional)</label>
+                        <input type="text" id="company" name="company" placeholder="e.g. Brightline Studio">
+
+                        <!-- ===== TITLE FIELD (OPTIONAL) ===== -->
+                        <!-- Job title like "Marketing Manager", "CEO", etc. -->
+                        <label for="title">Title (optional)</label>
+                        <input type="text" id="title" name="title" placeholder="e.g. Marketing Manager">
+
+                        <!-- ===== PHONE FIELD (OPTIONAL) ===== -->
+                        <label for="phone">Phone (optional)</label>
+                        <input type="tel" id="phone" name="phone" placeholder="e.g. +44 1234 567890" inputmode="tel">
+
+                        <!-- ===== EMAIL FIELD (REQUIRED) ===== -->
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="e.g. john@company.com" required>
+
+                        <!-- ===== SOCIAL MEDIA SECTION (OPTIONAL) ===== -->
+                        <!-- Simple milestone-2 style: icon + switch + optional URL field -->
+                        <label>Social Media (optional)</label>
+                        <div class="social-platforms">
+                            <div class="social-platform-item">
+                                <button type="button" id="facebookIconButton" class="social-icon-btn" aria-label="Facebook">
+                                    <img src="https://cdn.simpleicons.org/facebook" width="28" alt="Facebook">
+                                </button>
+                                <label class="social-toggle-row" for="facebookEnabled">
+                                    <input type="checkbox" id="facebookEnabled" name="facebookEnabled" aria-label="Facebook bekapcsolasa">
+                                </label>
+                                <input type="url" id="facebookUrl" name="facebookUrl" class="hidden" placeholder="e.g. facebook.com/johnsmith">
+                            </div>
+
+                            <div class="social-platform-item">
+                                <button type="button" id="instagramIconButton" class="social-icon-btn" aria-label="Instagram">
+                                    <img src="https://cdn.simpleicons.org/instagram" width="28" alt="Instagram">
+                                </button>
+                                <label class="social-toggle-row" for="instagramEnabled">
+                                    <input type="checkbox" id="instagramEnabled" name="instagramEnabled" aria-label="Instagram bekapcsolasa">
+                                </label>
+                                <input type="url" id="instagramUrl" name="instagramUrl" class="hidden" placeholder="e.g. instagram.com/johnsmith">
+                            </div>
+
+                            <div class="social-platform-item">
+                                <button type="button" id="tiktokIconButton" class="social-icon-btn" aria-label="TikTok">
+                                    <img src="https://cdn.simpleicons.org/tiktok" width="28" alt="TikTok">
+                                </button>
+                                <label class="social-toggle-row" for="tiktokEnabled">
+                                    <input type="checkbox" id="tiktokEnabled" name="tiktokEnabled" aria-label="TikTok bekapcsolasa">
+                                </label>
+                                <input type="url" id="tiktokUrl" name="tiktokUrl" class="hidden" placeholder="e.g. tiktok.com/@johnsmith">
+                            </div>
+
+                            <div class="social-platform-item">
+                                <button type="button" id="githubIconButton" class="social-icon-btn" aria-label="GitHub">
+                                    <img src="https://cdn.simpleicons.org/github" width="28" alt="GitHub">
+                                </button>
+                                <label class="social-toggle-row" for="githubEnabled">
+                                    <input type="checkbox" id="githubEnabled" name="githubEnabled" aria-label="GitHub bekapcsolasa">
+                                </label>
+                                <input type="url" id="githubUrl" name="githubUrl" class="hidden" placeholder="e.g. github.com/johnsmith">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====================================================
+                     STEP 2 - STYLING & CUSTOMIZATION FORM
+                     ==================================================== -->
+                <!-- This section is HIDDEN initially (class="hidden")
+                     Shows only after user clicks Next on Step 1
+                -->
+                <div id="step2" class="step-section hidden">
+                    <div class="field-grid">
+                        
+                        <!-- ====================================================
+                             LOGO UPLOAD SECTION
+                             ==================================================== -->
+                        <label>Upload Logo</label>
+                        
+                        <!-- Hidden file input: triggered by uploadButton click -->
+                        <!-- accept="image/*" allows only image files (jpg, png, gif, etc.) -->
+                        <input type="file" id="logoInput" accept="image/*" hidden>
+                    
+                        <!-- Visible button: clicking this opens the file picker -->
+                        <button type="button" id="uploadButton" class="btn btn-info text-white option-btn">Upload Logo</button>
+                        <button type="button" id="deleteLogoButton" class="btn btn-danger btn-sm delete-btn hidden">Delete Logo</button>
+                        
+                        <!-- Status text: shows which logo file was uploaded -->
+                        <p id="fileName" class="meta-text">No logo uploaded</p>
+
+                        <!-- ====================================================
+                             LOGO SETTINGS - Position, Size, Background
+                             (Hidden until user uploads a logo)
+                             ==================================================== -->
+                        <div id="logoPositionContainer" class="hidden">
+                            <label>Logo Settings</label>
+                            
+                            <!-- Three controls in a row: Position | Size | Background -->
+                            <div class="logo-settings-row">
+                                
+                                <!-- CONTROL 1: LOGO POSITION (LEFT or RIGHT) -->
+                                <div class="logo-settings-item">
+                                    <label>Position</label>
+                                    <div class="position-selector">
+                                        <!-- Radio button 1: Top Left -->
+                                        <label class="position-option">
+                                            <input type="radio" name="logoPosition" value="left" id="logoPositionLeft">
+                                            <span>Top Left</span>
+                                        </label>
+                                        <!-- Radio button 2: Top Right (default selected) -->
+                                        <label class="position-option">
+                                            <input type="radio" name="logoPosition" value="right" id="logoPositionRight" checked>
+                                            <span>Top Right</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- CONTROL 2: LOGO SIZE (SLIDER) -->
+                                <!-- Range: 32px to 120px, step by 4px -->
+                                <!-- Display updates to show current value (e.g. "68px") -->
+                                <div class="logo-settings-item">
+                                    <label for="logoSize">Size <span id="logoSizeValue">68</span>px</label>
+                                    <input type="range" id="logoSize" name="logoSize" min="32" max="120" step="4" value="68">
+                                </div>
+                                
+                                <!-- CONTROL 3: LOGO BACKGROUND (COLOR or TRANSPARENT) -->
+                                <div class="logo-settings-item">
+                                    <label for="logoBgColor">Background</label>
+                                    <div class="logo-bg-row">
+                                        <!-- Color picker: choose background color behind logo -->
+                                        <input type="color" id="logoBgColor" value="#ffffff" title="Logo background color">
+                                        <!-- Checkbox: make background transparent -->
+                                        <!-- If checked, logo shows without any background circle -->
+                                        <label class="logo-transparent-label">
+                                            <input type="checkbox" id="logoBgTransparent" checked>
+                                            <span>Transparent</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ====================================================
+                             PROFILE IMAGE UPLOAD SECTION
+                             ==================================================== -->
+                        <label style="margin-top: 12px;">Upload Profile Image</label>
+
+                        <input type="file" id="profileImageInput" accept="image/*" hidden>
+
+                        <button type="button" id="uploadProfileImageButton" class="btn btn-success option-btn">Upload Profile Image</button>
+                        <button type="button" id="deleteProfileImageButton" class="btn btn-danger btn-sm delete-btn hidden">Delete Photo</button>
+
+                        <p id="profileImageFileName" class="meta-text">No profile image uploaded</p>
+
+                        <!-- ====================================================
+                             PROFILE IMAGE SETTINGS - Position, Size, Background
+                             (Hidden until user uploads a profile image)
+                             ==================================================== -->
+                        <div id="profileImagePositionContainer" class="hidden">
+                            <label>Profile Image Settings</label>
+
+                            <div class="logo-settings-row">
+                                <div class="logo-settings-item">
+                                    <label>Position</label>
+                                    <div class="position-selector">
+                                        <label class="position-option">
+                                            <input type="radio" name="profileImagePosition" value="left" id="profileImagePositionLeft">
+                                            <span>Top Left</span>
+                                        </label>
+                                        <label class="position-option">
+                                            <input type="radio" name="profileImagePosition" value="right" id="profileImagePositionRight" checked>
+                                            <span>Top Right</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="logo-settings-item">
+                                    <label for="profileImageSize">Size <span id="profileImageSizeValue">68</span>px</label>
+                                    <input type="range" id="profileImageSize" name="profileImageSize" min="32" max="120" step="4" value="68">
+                                </div>
+
+                                <div class="logo-settings-item">
+                                    <label for="profileImageBgColor">Background</label>
+                                    <div class="logo-bg-row">
+                                        <input type="color" id="profileImageBgColor" value="#ffffff" title="Profile image background color">
+                                        <label class="logo-transparent-label">
+                                            <input type="checkbox" id="profileImageBgTransparent" checked>
+                                            <span>Transparent</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ====================================================
+                             CARD BACKGROUND SECTION
+                             Color picker + Background image selector
+                             ==================================================== -->
+                        <label style="margin-top: 12px;">Background Color &amp; Image</label>
+                        <div class="inline-pair">
+                            <!-- Option 1: Solid background color -->
+                            <div class="inline-item">
+                                <label for="cardColor">Background Color</label>
+                                <!-- Color picker: choose solid color (default: white) -->
+                                <input type="color" id="cardColor" name="cardColor" value="#ffffff">
+                            </div>
+                            
+                            <!-- Option 2: Background image -->
+                            <div class="inline-item">
+                                <label>Background Image</label>
+                                <!-- Button opens modal to choose from 44 background images -->
+                                <button type="button" id="backgroundButton" class="btn btn-info text-white option-btn">Choose Background Image</button>
+                            </div>
+                        </div>
+
+                        <!-- ====================================================
+                             NAME TYPOGRAPHY CONTROLS
+                             Font family | Color | Size | Weight (4 controls in 1 row)
+                             ==================================================== -->
+                        <label style="margin-top: 12px;">Name Typography</label>
+                        <div class="font-row">
+                            <!-- CONTROL 1: Font Family -->
+                            <div class="font-col">
+                                <label for="nameFontFamily">Font</label>
+                                <select id="nameFontFamily" name="nameFontFamily">
+                                    <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+                                    <option value="'Manrope', sans-serif">Manrope</option>
+                                    <option value="'Playfair Display', serif">Playfair Display</option>
+                                    <option value="'Lora', serif">Lora</option>
+                                </select>
+                            </div>
+                            
+                            <!-- CONTROL 2: Font Color (Color Picker) -->
+                            <div class="font-col">
+                                <label for="nameFontColor">Color</label>
+                                <input type="color" id="nameFontColor" name="nameFontColor" value="#0f172a">
+                            </div>
+                            
+                            <!-- CONTROL 3: Font Size (Slider: 16px - 36px) -->
+                            <div class="font-col">
+                                <label for="nameFontSize">Size</label>
+                                <input type="range" id="nameFontSize" name="nameFontSize" min="16" max="36" step="1" value="24">
+                            </div>
+                            
+                            <!-- CONTROL 4: Font Weight (Dropdown: Normal / Semi-bold / Bold) -->
+                            <div class="font-col">
+                                <label for="nameFontWeight">Weight</label>
+                                <select id="nameFontWeight" name="nameFontWeight">
+                                    <option value="400">Normal</option>
+                                    <option value="600">Semi-bold</option>
+                                    <option value="700">Bold</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- ====================================================
+                             OTHER TEXT TYPOGRAPHY CONTROLS
+                             For: Title, Company, Email, Phone
+                             (Same 4 controls as Name Typography)
+                             ==================================================== -->
+                        <label style="margin-top: 16px;">Other Content Typography</label>
+                        <div class="font-row">
+                            <!-- Font Family Selector -->
+                            <div class="font-col">
+                                <label for="otherFontFamily">Font</label>
+                                <select id="otherFontFamily" name="otherFontFamily">
+                                    <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+                                    <option value="'Manrope', sans-serif">Manrope</option>
+                                    <option value="'Playfair Display', serif">Playfair Display</option>
+                                    <option value="'Lora', serif">Lora</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Font Color Picker -->
+                            <div class="font-col">
+                                <label for="otherFontColor">Color</label>
+                                <input type="color" id="otherFontColor" name="otherFontColor" value="#0f172a">
+                            </div>
+                            
+                            <!-- Font Size Slider (10px - 20px) -->
+                            <div class="font-col">
+                                <label for="otherFontSize">Size</label>
+                                <input type="range" id="otherFontSize" name="otherFontSize" min="10" max="20" step="1" value="14">
+                            </div>
+                            
+                            <!-- Font Weight Selector -->
+                            <div class="font-col">
+                                <label for="otherFontWeight">Weight</label>
+                                <select id="otherFontWeight" name="otherFontWeight">
+                                    <option value="400">Normal</option>
+                                    <option value="600">Semi-bold</option>
+                                    <option value="700">Bold</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====================================================
+                     STATUS MESSAGE - Validation errors & success messages
+                     ==================================================== -->
+                <!-- Displays feedback to user (e.g., "Name is required") -->
+                <p id="statusText" class="meta-text"></p>
+
+                <!-- ====================================================
+                     NAVIGATION BUTTONS - Step 1/2 & Download
+                     ==================================================== -->
+                <div class="step-nav">
+                    <!-- BACK BUTTON: Go back to Step 1 (hidden on Step 1) -->
+                    <button type="button" id="backBtn" class="btn btn-warning nav-btn hidden">Back</button>
+                    
+                    <!-- NEXT BUTTON: Go to Step 2 (hidden on Step 2) -->
+                    <!-- Validates required fields before allowing transition -->
+                    <button type="button" id="nextBtn" class="btn btn-success nav-btn">Next</button>
+                    
+                    <!-- DOWNLOAD PDF: Save card as PDF file (hidden on Step 1) -->
+                    <!-- Creates high-quality image of the card -->
+                    <button type="button" id="downloadPdfButton" class="btn btn-success nav-btn hidden">Download PDF</button>
+                    
+                    <!-- DOWNLOAD VCARD: Save contact info as .vcf file (hidden on Step 1) -->
+                    <!-- Can be imported into Contacts, Outlook, Gmail, etc. -->
+                    <button type="button" id="downloadVcardButton" class="btn btn-info text-white nav-btn hidden">Download vCard</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ====================================================
+             RIGHT PANEL - LIVE PREVIEW
+             ==================================================== -->
+        <!-- Shows a preview of the business card that updates in real-time -->
+        <section class="panel preview-panel">
+            <!-- Preview section heading -->
+            <h2>Live Preview</h2>
+            
+            <!-- ====================================================
+                 BUSINESS CARD PREVIEW - Main preview element
+                 ==================================================== -->
+            <!-- This is the element that gets rendered as PDF when user downloads -->
+            <!-- JavaScript updates this in real-time as user types/selects -->
+            <article id="businessCardPreview" class="business-card">
+                <!-- LOGO IMAGE (Hidden until user uploads) -->
+                <!-- Will be positioned top-left or top-right based on user choice -->
+                <img id="previewLogo" alt="Logo" class="card-logo hidden">
+                <img id="previewProfileImage" alt="Profile image" class="card-profile-image hidden">
+                
+                <!-- CARD TEXT CONTENT -->
+                <div class="card-content" id="cardContent">
+                    <!-- NAME (Most prominent text) -->
+                    <!-- Styled with Name Typography settings -->
+                    <h3 id="previewName">Name</h3>
+                    
+                    <!-- TITLE (Job title - Hidden if user doesn't enter one) -->
+                    <!-- Styled with Other Typography settings -->
+                    <p id="previewTitle">Title</p>
+                    
+                    <!-- COMPANY (Business name - Hidden if user doesn't enter one) -->
+                    <p id="previewCompany" class="hidden">Company</p>
+                    
+                    <!-- EMAIL ADDRESS -->
+                    <p id="previewEmail">email@example.com</p>
+                    
+                    <!-- PHONE NUMBER -->
+                    <p id="previewPhone">+44 1234 567890</p>
+
+                    <!-- SOCIAL ICON LINKS -->
+                    <!-- Hidden until at least one social profile is enabled with URL -->
+                    <div id="previewSocialLinks" class="social-links hidden">
+                        <a id="previewFacebook" class="social-link-card hidden" target="_blank" rel="noreferrer noopener" aria-label="Facebook">
+                            <img src="https://cdn.simpleicons.org/facebook" width="28" alt="Facebook">
+                            <span class="social-link-text"></span>
+                        </a>
+                        <a id="previewInstagram" class="social-link-card hidden" target="_blank" rel="noreferrer noopener" aria-label="Instagram">
+                            <img src="https://cdn.simpleicons.org/instagram" width="28" alt="Instagram">
+                            <span class="social-link-text"></span>
+                        </a>
+                        <a id="previewTiktok" class="social-link-card hidden" target="_blank" rel="noreferrer noopener" aria-label="TikTok">
+                            <img src="https://cdn.simpleicons.org/tiktok" width="28" alt="TikTok">
+                            <span class="social-link-text"></span>
+                        </a>
+                        <a id="previewGithub" class="social-link-card hidden" target="_blank" rel="noreferrer noopener" aria-label="GitHub">
+                            <img src="https://cdn.simpleicons.org/github" width="28" alt="GitHub">
+                            <span class="social-link-text"></span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- ====================================================
+         BACKGROUND IMAGE MODAL (POPUP)
+         ==================================================== -->
+    <!-- Hidden popup with 44 background image choices -->
+    <!-- Opens when user clicks "Choose Background Image" button -->
+    <div id="backgroundModal" class="modal hidden" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
+        <div class="modal-content">
+            <!-- Modal Title -->
+            <h3 id="modalTitle">Choose Card Background</h3>
+            
+            <!-- Instructions for user -->
+            <p>Select a background image, then click OK to apply it.</p>
+            
+            <!-- Background image gallery -->
+            <!-- Contains 44 clickable image buttons (created by JavaScript) -->
+            <div id="backgroundGallery" class="background-gallery"></div>
+            
+            <!-- Modal Action Buttons -->
+            <div class="modal-actions">
+                <!-- CANCEL: Close modal without applying changes -->
+                <button type="button" id="cancelBackground" class="btn btn-info text-white">Cancel</button>
+                
+                <!-- OK: Apply the selected background image -->
+                <button type="button" id="okBackground" class="btn btn-success">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================
+         EXTERNAL LIBRARIES - For PDF generation
+         ==================================================== -->
+    
+    <!-- html2canvas Library v1.4.1 -->
+    <!-- Converts HTML elements into canvas/image format
+         Needed for creating PDF from the business card preview
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    
+    <!-- jsPDF Library v2.5.1 -->
+    <!-- Creates PDF documents from images
+         Used to generate downloadable PDF files of business card
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    
+    <!-- Our main application JavaScript -->
+    <!-- Contains all the logic for forms, preview updates, and interactivity -->
+    <script src="assets/js/script.js"></script>
+
+    <!-- FOOTER -->
+    <footer>
+        <p class="footer-text">@ 2026 Amethyst Nexalune. All rights reserved.</p>
+    </footer>
+</body>
+</html>
